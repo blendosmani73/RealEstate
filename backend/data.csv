@@ -1,0 +1,35 @@
+title,location,neighborhood,price,bedrooms,bathrooms,area_sqm,property_type
+Banesë Moderne në Qendër,Prishtinë,Qendra,85000,2,1,65,Apartment
+Penthouse me Pamje,Prishtinë,Bregu i Diellit,150000,3,2,110,Apartment
+Banesë Lux në Lakrishtë,Prishtinë,Lakrishtë,135000,2,2,85,Apartment
+Studio Dragodan,Prishtinë,Dragodan,48000,1,1,38,Apartment
+Banesë Dardani,Prishtinë,Dardani,92000,2,1,72,Apartment
+Apartament Ulpiana,Prishtinë,Ulpiana,118000,3,2,95,Apartment
+Banesë Pejton,Prishtinë,Pejton,76000,2,1,58,Apartment
+Shtëpi me Oborr,Prishtinë,Sofali,145000,4,2,175,House
+Banesë afër Ulpianës,Prishtinë,Ulpiana,67000,2,1,62,Apartment
+Banesë me Qira/Shitje,Gjilan,,55000,2,1,70,Apartment
+Apartament i Ri Gjilan,Gjilan,,62000,2,1,75,Apartment
+Studio Qendër Gjilan,Gjilan,,38000,1,1,35,Apartment
+Banesë 3+1 Gjilan,Gjilan,,78000,3,2,88,Apartment
+Shtëpi Familjare,Gjilan,,88000,3,2,130,House
+Banesë e Vogël (Studio),Pejë,,42000,1,1,40,Apartment
+Apartament Pejton Pejë,Pejë,,58000,2,1,68,Apartment
+Banesë 2+1 Pejë,Pejë,,71000,2,1,74,Apartment
+Banesë afër Qendrës,Pejë,,54000,2,1,55,Apartment
+Shtëpi Tradicionale,Pejë,,98000,4,2,155,House
+Banesë Qendër Prizren,Prizren,,73000,2,1,69,Apartment
+Apartament Shadërvan,Prizren,,81000,2,2,78,Apartment
+Studio Prizren,Prizren,,45000,1,1,42,Apartment
+Banesë 3+1 Prizren,Prizren,,95000,3,2,92,Apartment
+Shtëpi me Oborr,Prizren,,120000,4,2,180,House
+Banesë Ferizaj Qendër,Ferizaj,,52000,2,1,63,Apartment
+Apartament i Ri Ferizaj,Ferizaj,,68000,2,1,71,Apartment
+Banesë 2+1 Ferizaj,Ferizaj,,59000,2,1,66,Apartment
+Studio Ferizaj,Ferizaj,,36000,1,1,34,Apartment
+Shtëpi e Re,Ferizaj,,95000,3,2,140,House
+Banesë Gjakovë Qendër,Gjakovë,,64000,2,1,67,Apartment
+Apartament Çarshi,Gjakovë,,72000,2,1,73,Apartment
+Banesë 3+1 Gjakovë,Gjakovë,,86000,3,2,90,Apartment
+Studio Gjakovë,Gjakovë,,41000,1,1,39,Apartment
+Villa në Male,Gjakovë,,110000,3,2,160,House
