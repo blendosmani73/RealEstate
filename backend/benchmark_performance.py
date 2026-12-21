@@ -55,8 +55,9 @@ def main() -> None:
     )
 
     print(
-        "\nKoment: Filtrimi sipas location përfiton nga indeksi B-Tree idx_properties_location. "
-        "Me dataset të vogël diferenca mund të jetë e vogël; me mijëra rreshta efekti rritet."
+        "\nKoment: Indeksi B-Tree idx_properties_location është i arsyetuar për filtra sipas qytetit. "
+        "Me dataset të vogël PostgreSQL mund të zgjedhë Seq Scan; efekti i indeksit rritet me mijëra rreshta. "
+        "ILIKE '%tekst%' nuk e përdor gjithmonë indeksin B-Tree."
     )
 
 

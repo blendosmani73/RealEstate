@@ -9,7 +9,7 @@ Staku: Python, FastAPI, PostgreSQL, Streamlit, Pandas, Scikit-Learn, Docker.
 ## Struktura e projektit
 
 ```text
-RealEstate_DataEngine/
+RealEstate/
 ├── backend/                 # API, ETL, ML, databaza (logjika)
 │   ├── main.py              # FastAPI
 │   ├── database.py, schemas.py, auth.py, admin_config.py
@@ -39,6 +39,7 @@ RealEstate_DataEngine/
 | [docs/DATA_SOURCE.md](docs/DATA_SOURCE.md) | Burimi dhe formati i `data.csv` |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Indekse, matje, kufizime |
 | [TEST_REPORT.md](TEST_REPORT.md) | Rastet e testimit dhe evidenca |
+| [docs/PREZANTIMI.pptx](docs/PREZANTIMI.pptx) | Prezantimi i projektit për dorëzim |
 
 ## Arkitektura
 
@@ -50,7 +51,7 @@ RealEstate_DataEngine/
 
 ## Nisja me Docker
 
-Duhet Docker Desktop. Nga **rrënja** e projektit (`RealEstate_DataEngine`):
+Duhet Docker Desktop. Nga **rrënja** e projektit (`RealEstate`):
 
 ```powershell
 Copy-Item .env.example .env
@@ -109,7 +110,7 @@ Invoke-RestMethod http://localhost:8000/api/predict -Method Post -ContentType "a
 | POST | `/api/auth/register` | publike |
 | POST | `/api/auth/login` | publike, kthen JWT |
 | GET | `/api/auth/me` | JWT |
-| GET | `/api/properties` | publike, `page`, `page_size`, `location`, `min_price`, `max_price` |
+| GET | `/api/properties` | publike, `page`, `page_size`, `location`, `neighborhood`, `min_price`, `max_price` |
 | GET | `/api/properties/{id}` | publike |
 | POST | `/api/properties` | JWT (`user` / `admin`) |
 | PUT | `/api/properties/{id}` | JWT (`user` / `admin`) |
@@ -137,9 +138,13 @@ docker compose exec backend python benchmark_performance.py
 
 ## Modeli
 
-`ml_model.py` trajnon `RandomForestRegressor` me tipare: `bedrooms`, `bathrooms`, `area_sqm`, `location`, `property_type`.
+`ml_model.py` trajnon `RandomForestRegressor` me tipare: `bedrooms`, `bathrooms`, `area_sqm`, `location`, `neighborhood`, `property_type`.
 
-`data.csv` ka 8 rreshta. Nën 10 rreshta modeli trajnohet mbi të gjithë kampionin dhe R² është in-sample. Me 10 ose më shumë prona, i njëjti kod bën train/test split 80/20.
+`data.csv` ka 34 rreshta. Nën 10 rreshta modeli trajnohet mbi të gjithë kampionin dhe R² është in-sample. Me 10 ose më shumë prona, i njëjti kod bën train/test split 80/20 (në demonstrim: R² ≈ 0.42).
+
+## CI
+
+GitHub Actions (`.github/workflows/tests.yml`) ekzekuton `pytest` në çdo push/PR ndaj `main`, me PostgreSQL 16 si shërbim.
 
 ## Nisje pa Docker
 

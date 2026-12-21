@@ -26,7 +26,7 @@ Pasuritë e paluajtshme gjenerojnë të dhëna të shpërndara (çmim, lokacion,
 | ID | Kërkesa | Verifikimi |
 |----|---------|------------|
 | RF1 | Sistemi ngarkon `data.csv`, pastron dhe fut rreshtat në `properties` | Log ETL në nisjen e backend; numri i rreshtave në DB |
-| RF2 | Përdoruesi liston prona me faqëzim dhe filtra (`location`, `min_price`, `max_price`) | `GET /api/properties`, seksioni Pronat |
+| RF2 | Përdoruesi liston prona me faqëzim dhe filtra (`location`, `neighborhood`, `min_price`, `max_price`) | `GET /api/properties`, seksioni Pronat |
 | RF3 | Përdoruesi i autentifikuar shton pronë; serveri llogarit `price_per_sqm` | `POST /api/properties` + JWT |
 | RF4 | Përdoruesi i autentifikuar përditëson pronë ekzistuese | `PUT /api/properties/{id}` |
 | RF5 | Administratori fshin pronë | `DELETE /api/properties/{id}`, rol `admin` |
@@ -51,6 +51,6 @@ Shiko `docs/DATA_SOURCE.md`.
 
 ## 6. Kufizime të njohura
 
-- Dataset i vogël (8 rreshta fillestare) — modeli ML është demonstrues.
+- Dataset i vogël (34 rreshta fillestare) — modeli ML është demonstrues (R² ≈ 0.42 në test set).
 - Pa cache / load balancer — shkallëzim horizontal nuk është implementuar.
-- Pronat nuk lidhen me FK te përdoruesi që i krijoi (auth vetëm për operacionet e shkrimit).
+- `created_by_id` lidh pronën me përdoruesin që e krijoi; pronat e ETL kanë `created_by_id` NULL dhe ndryshohen vetëm nga admin.

@@ -3,13 +3,26 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
+from database import SessionLocal, User
 from main import app
 
 client = TestClient(app)
 
 
 def _unique_email(prefix: str) -> str:
-    return f"{prefix}_{uuid.uuid4().hex[:8]}@test.local"
+    return f"{prefix}_{uuid.uuid4().hex[:8]}@example.com"
+
+
+def _promote_to_admin(email: str) -> None:
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.email == email).first()
+        if user is None:
+            raise AssertionError(f"Përdoruesi {email} nuk u gjet")
+        user.role = "admin"
+        db.commit()
+    finally:
+        db.close()
 
 
 def test_health():
@@ -54,6 +67,8 @@ def test_crud_flow_with_roles():
         "/api/auth/register",
         json={"email": admin_email, "password": "secret12", "role": "admin"},
     ).status_code == 201
+    # Vetëm ADMIN_EMAIL merr rol admin në regjistrim; testi e promovon përdoruesin e testit.
+    _promote_to_admin(admin_email)
 
     user_token = client.post(
         "/api/auth/login",

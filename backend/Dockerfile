@@ -1,6 +1,7 @@
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
 WORKDIR /app
 
 COPY requirements.txt .
@@ -8,7 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY database.py schemas.py auth.py admin_config.py migrations.py property_permissions.py neighborhoods.py main.py etl_pipeline.py ml_model.py benchmark_performance.py ./
 COPY tests ./tests
-COPY schema.sql data.csv ./
+COPY pytest.ini schema.sql data.csv ./
 
 EXPOSE 8000
 

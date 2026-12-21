@@ -43,6 +43,9 @@ Arkitekturë **e bazuar në shtresa** (3-tier) me **shërbime të ndara** në Do
 | Pandas | ETL dhe agregime |
 | Scikit-Learn | Random Forest për parashikim |
 | Docker Compose | Riprodhueshmëri mjedisi dev/test |
+| GitHub Actions | CI: pytest automatik në push/PR |
+
+Kubernetes nuk u përdor: kompleksiteti i projektit mbulohet me Compose (3 shërbime). CI mbulon verifikimin automatik të API/ETL/validimit.
 
 ## Komponentët
 
