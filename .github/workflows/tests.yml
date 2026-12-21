@@ -8,42 +8,31 @@ on:
 jobs:
   backend-tests:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: realestate_db
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d realestate_db"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
-
-    defaults:
-      run:
-        working-directory: backend
-
-    env:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: realestate_db
-      POSTGRES_HOST: localhost
-      POSTGRES_PORT: 5432
-      SECRET_KEY: ci-test-secret
-      CSV_PATH: data.csv
-      MODEL_PATH: models/price_model.joblib
-      PYTHONPATH: .
-
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install backend dependencies
-        run: pip install -r requirements.txt
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Start database and backend
+        run: docker compose up -d --build db backend
+
+      - name: Wait for API health
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8000/health; then
+              echo
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Backend nuk u bë healthy."
+          docker compose logs db backend
+          exit 1
+
       - name: Run pytest
-        run: pytest tests/ -v
+        run: docker compose exec -T backend python -m pytest tests/ -v
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs db backend

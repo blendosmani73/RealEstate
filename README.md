@@ -144,7 +144,7 @@ docker compose exec backend python benchmark_performance.py
 
 ## CI
 
-GitHub Actions (`.github/workflows/tests.yml`) ekzekuton `pytest` në çdo push/PR ndaj `main`, me PostgreSQL 16 si shërbim.
+GitHub Actions (`.github/workflows/tests.yml`) nis `db` + `backend` me Docker Compose dhe ekzekuton `pytest` në çdo push/PR ndaj `main`.
 
 ## Nisje pa Docker
 
