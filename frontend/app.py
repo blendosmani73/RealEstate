@@ -207,6 +207,7 @@ for key, default in [
     ("email", None),
     ("role", None),
     ("user_id", None),
+    ("show_auth_form", False),
 ]:
     if key not in st.session_state:
         st.session_state[key] = default
@@ -220,11 +221,40 @@ def _validate_token(token: str) -> dict:
 
 restore_session_from_cookie(_validate_token)
 
+
+def apply_auth_session(email: str, token: str) -> None:
+    st.session_state.token = token
+    st.session_state.email = email
+    profile = api_request("GET", "/api/auth/me", token=token)
+    st.session_state.role = profile.get("role")
+    st.session_state.user_id = profile.get("id")
+    save_auth_token(token)
+    st.session_state.show_auth_form = False
+    st.session_state.pop("_re_auth_restore_attempted", None)
+
+
+def login_user(email: str, password: str) -> None:
+    token_data = api_request(
+        "POST",
+        "/api/auth/login",
+        payload={"email": email, "password": password},
+    )
+    apply_auth_session(email, token_data["access_token"])
+
+
+def register_user(email: str, password: str) -> None:
+    api_request(
+        "POST",
+        "/api/auth/register",
+        payload={"email": email, "password": password, "role": "user"},
+    )
+    login_user(email, password)
+
+
 with st.sidebar:
     sidebar_branding()
     st.divider()
     st.header("Llogaria")
-    st.caption("Shtimi / ndryshimi i pronave kërkon hyrje (JWT).")
     if st.session_state.token:
         st.success(f"I kyçur: {st.session_state.email}")
         if st.session_state.role:
@@ -235,52 +265,34 @@ with st.sidebar:
             st.session_state.email = None
             st.session_state.role = None
             st.session_state.user_id = None
+            st.session_state.show_auth_form = False
             st.session_state.pop("_re_auth_restore_attempted", None)
+            st.rerun()
+    elif not st.session_state.show_auth_form:
+        if st.button("Hyr / Regjistrohu", type="primary", use_container_width=True):
+            st.session_state.show_auth_form = True
             st.rerun()
     else:
         auth_mode = st.radio("Veprimi", ["Hyrje", "Regjistrim"], horizontal=True)
-        email = st.text_input("Email")
-        password = st.text_input("Fjalëkalimi", type="password")
+        email = st.text_input("Email", key="auth_email")
+        password = st.text_input("Fjalëkalimi", type="password", key="auth_password")
         if auth_mode == "Regjistrim":
-            if st.button("Krijo llogarinë", use_container_width=True):
-                try:
-                    api_request(
-                        "POST",
-                        "/api/auth/register",
-                        payload={"email": email, "password": password, "role": "user"},
-                    )
-                    token_data = api_request(
-                        "POST",
-                        "/api/auth/login",
-                        payload={"email": email, "password": password},
-                    )
-                    st.session_state.token = token_data["access_token"]
-                    st.session_state.email = email
-                    profile = api_request("GET", "/api/auth/me", token=st.session_state.token)
-                    st.session_state.role = profile.get("role")
-                    st.session_state.user_id = profile.get("id")
-                    save_auth_token(st.session_state.token)
-                    st.session_state.pop("_re_auth_restore_attempted", None)
-                    st.rerun()
-                except Exception as exc:
-                    st.error(str(exc))
-        elif st.button("Hyr", use_container_width=True):
+            st.caption("Fjalëkalimi duhet të ketë të paktën 6 karaktere.")
+            submit_label = "Krijo llogarinë"
+        else:
+            submit_label = "Hyr"
+        if st.button(submit_label, type="primary", use_container_width=True):
             try:
-                token_data = api_request(
-                    "POST",
-                    "/api/auth/login",
-                    payload={"email": email, "password": password},
-                )
-                st.session_state.token = token_data["access_token"]
-                st.session_state.email = email
-                profile = api_request("GET", "/api/auth/me", token=st.session_state.token)
-                st.session_state.role = profile.get("role")
-                st.session_state.user_id = profile.get("id")
-                save_auth_token(st.session_state.token)
-                st.session_state.pop("_re_auth_restore_attempted", None)
+                if auth_mode == "Regjistrim":
+                    register_user(email, password)
+                else:
+                    login_user(email, password)
                 st.rerun()
             except Exception as exc:
                 st.error(str(exc))
+        if st.button("Mbyll", use_container_width=True):
+            st.session_state.show_auth_form = False
+            st.rerun()
 
     st.divider()
     section = st.radio("Navigimi", SECTIONS, label_visibility="collapsed")
@@ -510,7 +522,7 @@ elif section == "Pronat":
 
     st.subheader("Shto pronë të re")
     if not st.session_state.token:
-        st.info("Hyni nga sidebar për të shtuar prona.")
+        st.info("Shtypni **Hyr / Regjistrohu** në sidebar për të shtuar prona.")
     else:
         with st.form("create_property"):
             title = st.text_input("Titulli")
@@ -768,59 +780,37 @@ elif section == "Krahaso prona":
 else:
     page_header(
         "Rreth platformës",
-        "Real Estate Data Engine — projekt për procesimin dizajnues të të dhënave.",
+        "Ndihmë për të parë tregun e pronave, krahasuar çmimet dhe vlerësuar një pronë të re.",
     )
     st.markdown(
         """
-        ### Rrjedha e të dhënave
-        1. **CSV** (`backend/data.csv`) → **ETL** (Pandas: pastrim, `price_per_sqm`)
-        2. **PostgreSQL** — ruajtje me constraint-e dhe indekse
-        3. **FastAPI** — REST + JWT + CRUD + parashikim ML
-        4. **Streamlit** — dashboard, raporte, menaxhim pronash
+        ### Qëllimi
+        Kjo platformë ju ndihmon të kuptoni çmimet e pasurive të paluajtshme:
+        sa kushtojnë pronat sipas qytetit, sa e madhe është sipërfaqja dhe çfarë
+        çmimi mund të pritet për një pronë me karakteristika të caktuara.
         """
     )
+    st.subheader("Çfarë mund të bëni")
     st.markdown(
         """
-        ```mermaid
-        flowchart LR
-          CSV --> ETL
-          ETL --> DB[(PostgreSQL)]
-          DB --> API[FastAPI]
-          API --> UI[Streamlit]
-          API --> ML[Random Forest]
-        ```
+        - **Dashboard analitik** — shihni statistika dhe grafikë për çmimet, qytetet dhe llojet e pronave.
+        - **Parashikimi i çmimit** — plotësoni të dhënat e pronës dhe merrni një vlerësim çmimi.
+        - **Pronat** — shfletoni listën dhe filtroni sipas qytetit, lagjes dhe çmimit.
+        - **Raport & eksport** — shikoni përmbledhjen e tregut dhe shkarkoni të dhënat.
+        - **Krahaso prona** — krahasoni dy prona, ose një pronë me mesataren e pronave të ngjashme.
         """
     )
-    st.subheader("Rolet")
+    st.subheader("Si ta përdorni")
     st.markdown(
         """
-        | Roli | Qasja |
-        |------|--------|
-        | **Vizitor** | Dashboard, parashikim, lista e pronave |
-        | **User** | + shton / ndryshon **pronat e veta** |
-        | **Admin** | + ndryshon/fshin **çdo** pronë (edhe ETL) |
+        1. Zgjidhni seksionin nga menuja majtas. Për të parë të dhënat nuk ju duhet llogari.
+        2. Te **Dashboard analitik** filtroni qytetin ose llojin e pronës për të parë statistikat.
+        3. Te **Parashikimi i çmimit** zgjidhni qytetin, llojin, dhomat dhe sipërfaqen, pastaj shtypni **Parashiko çmimin**.
+        4. Te **Pronat** kërkoni dhe filtroni listën. Për të shtuar ose ndryshuar prona, shtypni **Hyr / Regjistrohu**.
+        5. Te **Krahaso prona** zgjidhni pronat që doni t’i krahasoni.
         """
     )
-    st.subheader("Stack teknologjik")
-    st.markdown(
-        """
-        - **Frontend:** Streamlit, Plotly, Pandas  
-        - **Backend:** Python, FastAPI, Uvicorn, SQLAlchemy, Pydantic  
-        - **DB:** PostgreSQL 16  
-        - **ML:** Scikit-Learn (RandomForestRegressor)  
-        - **Deploy:** Docker Compose  
-        """
-    )
-    st.subheader("Dokumentacion")
-    docs_md = ""
-    if st.session_state.role == "admin":
-        docs_md += f"- API interaktive (admin): [{API_DOCS}]({API_DOCS})\n"
-    docs_md += (
-        "- Specifikimi: `docs/SPECIFICATION.md`\n"
-        "- Arkitektura: `docs/ARCHITECTURE.md`"
-    )
-    st.markdown(docs_md)
     st.info(
-        "Kufizim: dataset i vogël — modeli ML është demonstrues. "
-        "Pas shtimit të shumë pronave, rinisni backend-in që modeli të ritrajnohet."
+        "Pa hyrje mund të shihni dashboard-in, parashikimin dhe listën e pronave. "
+        "Me llogari mund të shtoni prona dhe të ndryshoni ato që keni shtuar ju."
     )
